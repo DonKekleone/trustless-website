@@ -26,6 +26,24 @@ RULES = [
     ("Enforcer fee", r"\bEnforcer\b[^.!?]{0,120}\b(?:fee|fees|costs?|charges?)\b[^.!?]{0,30}(?:\d+(?:\.\d+)?\s*%|\$\s?\d|\d+\s*XRP)|(?:\d+(?:\.\d+)?\s*%|\$\s?\d+|\d+\s*XRP)[^.!?]{0,60}\bEnforcer\b[^.!?]{0,30}\b(?:fee|fees|costs?)\b|\bEnforcer\b[^!?]{0,100}\b(?:include|includes|charge|charges|costs?|has|have)\b[^!?]{0,40}\b(?:a |an )?(?:platform )?fee\b", True),
 ]
 
+# These public-copy rules apply even when the wording is a denial of an internal
+# arrangement. Preserve the existing legal text in /company/terms/.
+STRICT_RULES = [
+    ("fee routing", r"\b(?:fee|fees|economic|documented)\s+routing\b|\bfee-routing\b|\brouting model\b|\bhow it routes\b|"
+     r"\b(?:fees?|5\.89%)\b[^.!?]{0,100}\b(?:rout(?:e|ed|es|ing)|separated|distributed|distribution|proceeds)\b|"
+     r"\broute[sd]?\s+(?:applicable\s+|platform\s+|service\s+)*fees\b|"
+     r"\b(?:fee proceeds|use of proceeds|proceeds support|collected fees|fee participation)\b|"
+     r"\b(?:supports?|supporting|to support)\s+(?:general |ongoing )?business operations\b|"
+     r"\bwallet[- ]splits?\b|\bbuy\s*/\s*burn\b|\bpartner split\b|\bpartner and ecosystem routing\b"),
+    ("affiliate or partner payout", r"\b(?:affiliates?|partners?|referr(?:al|als|er|ers))\b[^.!?]{0,100}\b(?:earn\w*|receiv\w*|payouts?|paid|commissions?|revenue|share of|percentage|rewards?)\b|"
+     r"\b(?:earn\w*|payouts?|commissions?|revenue share)\b[^.!?]{0,80}\b(?:Trustless(?: Network)?\s+)?(?:affiliates?|partners?|referrals?)\b|"
+     r"\bTrustless(?: Network)? partner link\b|\brevenue[- ]sharing\b"),
+    ("review timer start", r"\b(?:review (?:clock|window|period|timer)|48[- ]hour(?: review)?(?: window| timer| period)?)\b[^.!?]{0,40}\b(?:starts?|begins?|opens?)\b[^.!?]{0,50}\b(?:deliver\w*|submi\w*)|"
+     r"\b(?:deliver\w*|submi\w*)\b[^.!?]{0,60}\b(?:and|then)\s+(?:the\s+)?review(?: clock| window| period| timer)?\s+(?:starts?|begins?)\b|"
+     r"\bstart(?:s|ing)?\s+(?:the\s+)?review\s+from\s+(?:recorded\s+)?delivery\b|"
+     r"\bdelivered means review can begin\b"),
+]
+
 NEG = re.compile(r"\b(?:no|not|never|without|neither|nor|none|doesn.t|don.t|isn.t|aren.t|discontinued|retired|inactive|no longer|former(?:ly)?|removed)\b", re.I)
 
 def tracked():
@@ -85,8 +103,6 @@ def allowed_context(path, name, sentence, match):
         return True
     if name == "LP rewards" and re.search(r"\b(?:discontinued|retired|not active)\b", sentence, re.I):
         return True
-    if name == "fee split" and re.search(r"\bfee may be routed at funding or settlement\b", sentence, re.I):
-        return True
     if path == "sitemap.xml" or path == ".htaccess":
         # URLs and redirect directives identify pages; they are not claims.
         if name == "custody" and "/resources/guides/custodial-vs-non-custodial-crypto-escrow/" in sentence:
@@ -109,6 +125,13 @@ def check(path, text):
     for sentence in segments(text, suffix):
         # Normalize typographic hyphens.
         sentence = sentence.replace("\u2011", "-").replace("\u2010", "-")
+        if path != "company/terms/index.html":
+            for name, pattern in STRICT_RULES:
+                if re.search(pattern, sentence, re.I):
+                    key = (name, sentence)
+                    if key not in seen:
+                        seen.add(key)
+                        findings.append((path, name, sentence))
         for name, pattern, _ in RULES:
             for m in re.finditer(pattern, sentence, re.I):
                 if allowed_context(path, name, sentence, m):
@@ -134,17 +157,6 @@ def main():
             continue
         count += 1
         findings.extend(check(path, p.read_text(encoding="utf-8", errors="ignore")))
-    # Exact existing wording on the Dec 31 deployment. It is vague rather than a
-    # specific allocation. Report it until the page is corrected in a later deploy.
-    known = {("trust/how-funds-move/index.html", "fee split",
-              "Applicable platform fees are separated and routed according to the published economic model.")}
-    remaining = []
-    for path, name, sentence in findings:
-        if (path, name, sentence) in known:
-            print(f"WARNING: {path}: [{name}] {sentence}")
-        else:
-            remaining.append((path, name, sentence))
-    findings = remaining
     for path, name, sentence in findings:
         print(f"{path}: [{name}] {sentence[:300]}")
     if findings:

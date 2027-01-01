@@ -25,7 +25,3 @@ Do not change escrow payment logic, wallet behavior, financial operations, `cgi-
 The zip archives previously in the document root were moved to `/home/trustle1/architoad-private-archives/` and are never committed. Hosting metadata, `.well-known`, and retired production-only legacy pages remain on the server only; a verified full backup holds them. Some older legacy pages were already tracked before this baseline. They remain tracked for history, and their `.htaccess` redirects must stay in place.
 
 The claims checker covers text pages. Older PDFs are preserved historical documents and are not scanned.
-
-## Known wording to correct
-
-`trust/how-funds-move/index.html` on the baseline still says: "Applicable platform fees are separated and routed according to the published economic model." The checker reports this exact sentence as a warning. Replace it with the current rule in the next content release: the client pays a 5.89% fee on top, and the proceeds support business operations only. Then remove the warning exception.
