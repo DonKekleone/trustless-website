@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Trustless Payments — User Guide</title>
+  <meta name="description" content="Trustless Payments User Guide: how to use escrow rails safely, set market-cap targets responsibly, and understand common manipulation risks." />
+  <style>
+    :root{
+      --green:#0b7a2f;
+      --green2:#13a34b;
+      --black:#0b0b0b;
+      --ink:#101010;
+      --muted:#3a3a3a;
+      --border:#d9d9d9;
+      --bg:#ffffff;
+      --card:#ffffff;
+      --soft:#f6f8f6;
+    }
+    *{ box-sizing:border-box; }
+    body{
+      margin:0;
+      background:var(--bg);
+      color:var(--ink);
+      line-height:1.6;
+      font-family:"Courier New", Courier, monospace;
+    }
+    header{
+      border-bottom:2px solid var(--black);
+      background:linear-gradient(180deg, #fff 0%, var(--soft) 100%);
+    }
+    .wrap{
+      max-width:980px;
+      margin:0 auto;
+      padding:28px 18px;
+    }
+    .brand{
+      display:flex;
+      align-items:flex-start;
+      gap:14px;
+    }
+    .mark{
+      width:44px;
+      height:44px;
+      border:2px solid var(--black);
+      border-radius:10px;
+      display:grid;
+      place-items:center;
+      background:#fff;
+      flex:0 0 auto;
+    }
+    .mark::before{
+      content:"TRLS";
+      font-weight:700;
+      color:var(--green);
+      letter-spacing:1px;
+      font-family:"Times New Roman", Times, serif;
+      font-size:14px;
+    }
+    h1, h2, h3{
+      font-family:"Times New Roman", Times, serif;
+      color:var(--black);
+      margin:0 0 10px 0;
+      line-height:1.15;
+    }
+    h1{
+      font-size:34px;
+      letter-spacing:.2px;
+    }
+    .subtitle{
+      margin-top:6px;
+      color:var(--muted);
+      max-width:70ch;
+    }
+    .pill{
+      display:inline-block;
+      border:1px solid var(--black);
+      background:#fff;
+      padding:6px 10px;
+      border-radius:999px;
+      font-size:12px;
+      color:var(--black);
+      margin-top:12px;
+    }
+    main .wrap{
+      padding-top:22px;
+    }
+    .notice{
+      border:2px solid var(--black);
+      background:#fff;
+      padding:14px 14px;
+      border-radius:14px;
+      margin:18px 0 24px;
+      box-shadow: 4px 4px 0 var(--black);
+    }
+    .notice strong{
+      color:var(--green);
+      font-family:"Times New Roman", Times, serif;
+    }
+    .toc{
+      border:1px solid var(--border);
+      border-radius:14px;
+      padding:14px 14px;
+      background:var(--soft);
+      margin:0 0 22px;
+    }
+    .toc a{
+      color:var(--green);
+      text-decoration:none;
+      border-bottom:1px dotted var(--green);
+    }
+    .toc a:hover{ color:var(--green2); border-bottom-color:var(--green2); }
+    section{
+      margin:24px 0;
+      padding:18px 16px;
+      border:1px solid var(--border);
+      border-radius:16px;
+      background:var(--card);
+    }
+    section h2{
+      margin-bottom:10px;
+      font-size:24px;
+    }
+    section h3{
+      margin-top:16px;
+      font-size:18px;
+    }
+    ul{ margin:8px 0 0 18px; }
+    li{ margin:6px 0; }
+    .grid{
+      display:grid;
+      gap:14px;
+      grid-template-columns:1fr;
+    }
+    @media(min-width:860px){
+      .grid.two{ grid-template-columns:1fr 1fr; }
+    }
+    .box{
+      border:1px solid var(--border);
+      border-radius:14px;
+      padding:12px 12px;
+      background:#fff;
+    }
+    .label{
+      display:inline-block;
+      font-size:12px;
+      padding:2px 8px;
+      border-radius:999px;
+      border:1px solid var(--black);
+      background:#fff;
+      margin-bottom:8px;
+      color:var(--black);
+      font-family:"Times New Roman", Times, serif;
+      letter-spacing:.3px;
+    }
+    code, pre{
+      font-family:"Courier New", Courier, monospace;
+      font-size:14px;
+    }
+    pre{
+      background:#fff;
+      border:1px solid var(--border);
+      border-radius:14px;
+      padding:12px;
+      overflow:auto;
+      margin:12px 0;
+    }
+    .callout{
+      border-left:6px solid var(--green);
+      background:var(--soft);
+      padding:10px 12px;
+      border-radius:12px;
+      margin:12px 0;
+    }
+    .hr{
+      height:1px;
+      background:var(--border);
+      margin:18px 0;
+    }
+    footer{
+      border-top:2px solid var(--black);
+      background:#fff;
+      margin-top:26px;
+    }
+    .fine{
+      color:var(--muted);
+      font-size:12px;
+      max-width:90ch;
+    }
+    .accent{
+      color:var(--green);
+      font-weight:700;
+      font-family:"Times New Roman", Times, serif;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <div class="brand">
+        <div class="mark" aria-hidden="true"></div>
+        <div>
+          <h1>Trustless Payments — User Guide</h1>
+          <div class="subtitle">
+            Corporate guidance for using escrow rails safely, setting realistic market-cap targets, and understanding common manipulation risks.
+          </div>
+          <div class="pill">Theme: Green + Black • White background • Headlines: Times New Roman • Text: Courier New</div>
+        </div>
+      </div>
+
+      <div class="notice" role="note" aria-label="Important notice">
+        <strong>Important:</strong> Trustless Payments enforces the outcomes you define. It does not guarantee marketing results, prevent market manipulation,
+        or replace due diligence. Use carefully and triple-check inputs.
+      </div>
+
+      <div class="toc">
+        <div class="label">On this page</div>
+        <ul>
+          <li><a href="#what-it-is">1) What Trustless Does (and Doesn’t)</a></li>
+          <li><a href="#preflight">2) Before You Create a Contract (Pre-Flight Checklist)</a></li>
+          <li><a href="#targets">3) Setting Market-Cap Targets Like a Professional</a></li>
+          <li><a href="#staged">4) Why Staged Escrows Beat One Lump Sum</a></li>
+          <li><a href="#blackhat">5) Known Blackhat Scenarios</a></li>
+          <li><a href="#hiring">6) Practical Hiring Guidance for KOL Deals</a></li>
+          <li><a href="#lifecycle">7) What to Expect During the Contract Lifecycle</a></li>
+          <li><a href="#responsible">8) Responsible Use and User Accountability</a></li>
+        </ul>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <div class="wrap">
+
+      <section id="what-it-is">
+        <h2>1) What Trustless Does (and Doesn’t)</h2>
+
+        <div class="grid two">
+          <div class="box">
+            <div class="label">What it does</div>
+            <ul>
+              <li>Locks funds for a deal and releases them <span class="accent">only if the condition is met</span></li>
+              <li>Refunds funds automatically if the condition is <span class="accent">not</span> met by expiry</li>
+              <li>Creates a neutral rules engine for agreements where trust is usually abused</li>
+            </ul>
+          </div>
+
+          <div class="box">
+            <div class="label">What it doesn’t do</div>
+            <ul>
+              <li>It does <span class="accent">not</span> verify that a promoter posted, shilled, or “worked hard”</li>
+              <li>It does <span class="accent">not</span> prevent pump-and-dump behavior</li>
+              <li>It does <span class="accent">not</span> protect you from poor target selection (unrealistic market-cap goals)</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="callout">
+          <strong>Bottom line:</strong> Trustless enforces outcomes you define. It doesn’t define outcomes for you.
+        </div>
+      </section>
+
+      <section id="preflight">
+        <h2>2) Before You Create a Contract (Pre-Flight Checklist)</h2>
+        <p>
+          Treat this like corporate finance ops: the buttons are simple; the consequences are not. Triple-check every input.
+        </p>
+
+        <h3>Triple-check these inputs</h3>
+        <ul>
+          <li><strong>Recipient address</strong> (wrong address = unrecoverable loss if released)</li>
+          <li><strong>Token contract / issuer</strong> (wrong token = wrong market-cap tracking)</li>
+          <li><strong>Target market cap</strong> (most common mistake)</li>
+          <li><strong>Expiry (days)</strong> (too short = unrealistic target; too long = capital locked)</li>
+          <li><strong>Escrow amount</strong> (use staged payments when unsure)</li>
+        </ul>
+
+        <h3>Verify the environment</h3>
+        <ul>
+          <li>Know where market-cap data is coming from (DEX liquidity, pricing source, etc.)</li>
+          <li>Understand that thin liquidity can create “fake” market-cap movements</li>
+          <li>Expect volatility and manipulation attempts in small-cap markets</li>
+        </ul>
+      </section>
+
+      <section id="targets">
+        <h2>3) Setting Market-Cap Targets Like a Professional</h2>
+
+        <p>
+          A market-cap condition is simple on paper: <em>“Pay if market cap reaches X.”</em>
+          Markets do not move linearly, and “market cap” can be distorted by liquidity and spread.
+          Your job is to set targets that are <strong>possible</strong> and <strong>meaningful</strong>.
+        </p>
+
+        <h3>Step 1 — Start with the actual goal (percent move)</h3>
+        <p>Decide what you’re hiring for:</p>
+        <ul>
+          <li>+10% move</li>
+          <li>+25%</li>
+          <li>+50%</li>
+          <li>2×</li>
+        </ul>
+
+        <p>Convert that into a target market cap:</p>
+        <pre><code>Let MC₀ = current market cap
+Let p  = desired percent increase (as a decimal)
+
+MC_target = MC₀ × (1 + p)</code></pre>
+
+        <p><strong>Example</strong></p>
+        <pre><code>MC₀ = 80,000
+p   = 0.25
+
+MC_target = 80,000 × 1.25 = 100,000</code></pre>
+
+        <h3>Step 2 — Estimate the buy pressure required (rule-of-thumb model)</h3>
+        <p>
+          In real markets, you don’t “buy market cap.” You buy price. Market cap follows.
+          A practical approximation for thin markets:
+        </p>
+
+        <pre><code>Estimated net buy required:
+
+Buy_XRP ≈ LP_XRP × ( (1 + p)² − 1 )
+
+Where:
+LP_XRP = XRP in the AMM pool (XRP side; proxy for liquidity depth)
+p      = desired price increase (e.g., 0.25 for +25%)</code></pre>
+
+        <p>
+          <strong>Why this works:</strong> AMMs move price nonlinearly; the deeper the pool, the more buying is required to move price.
+        </p>
+
+        <p><strong>Example</strong></p>
+        <pre><code>LP_XRP = 5,000 XRP
+p      = 0.25
+
+(1.25² − 1) = 1.5625 − 1 = 0.5625
+Buy_XRP ≈ 5,000 × 0.5625 = 2,812.5 XRP net buy</code></pre>
+
+        <div class="callout">
+          This estimate does <strong>not</strong> include fees, frontrunning, sellers dumping into the move, or routing inefficiency.
+          Treat it as a <strong>minimum</strong> under ideal conditions.
+        </div>
+
+        <h3>Step 3 — Reality-check the target</h3>
+        <ul>
+          <li>Can the promoter realistically drive the traffic needed to produce that buy pressure?</li>
+          <li>Is liquidity so thin that one wallet can spoof it?</li>
+          <li>Can the issuer dump supply to suppress the target?</li>
+        </ul>
+
+        <p>If the answer is “maybe,” prefer <strong>staged escrows</strong>.</p>
+      </section>
+
+      <section id="staged">
+        <h2>4) Why Staged Escrows Are Often Better Than One Lump Sum</h2>
+
+        <p>
+          Large one-shot escrows create all-or-nothing outcomes:
+        </p>
+        <ul>
+          <li>The promoter hits 99% and gets <strong>zero</strong></li>
+          <li>The buyer pays full price even if performance was partial</li>
+        </ul>
+
+        <p>
+          Staged escrows create fair, measurable milestones.
+        </p>
+
+        <h3>Recommended structure</h3>
+        <p>Instead of:</p>
+        <pre><code>500 XRP paid at 100k market cap</code></pre>
+
+        <p>Use:</p>
+        <pre><code>100 XRP at 90k
+150 XRP at 95k
+250 XRP at 100k</code></pre>
+
+        <ul>
+          <li>Partial payment for partial performance</li>
+          <li>Higher trust and repeat business</li>
+          <li>Less incentive to “game” one exact number</li>
+        </ul>
+
+        <h3>The “99 out of 100” problem</h3>
+        <p>
+          If a promoter drives the token to 99k but target is 100k:
+        </p>
+        <ul>
+          <li>A single escrow pays <strong>nothing</strong></li>
+          <li>A staged plan still rewards progress</li>
+        </ul>
+
+        <div class="callout">
+          This is what a <strong>level playing field</strong> looks like when used correctly.
+        </div>
+      </section>
+
+      <section id="blackhat">
+        <h2>5) Known Blackhat Scenarios (Read This Before You Hire)</h2>
+
+        <p>
+          Trustless prevents <strong>non-payment after success</strong>, but it cannot prevent <strong>manipulation to avoid success</strong>.
+          Here are common tactics, exposed:
+        </p>
+
+        <h3>A) Issuer dumps at the finish line</h3>
+        <p><strong>Scenario:</strong> Target at 100k MC. Promoter drives token to 99k. Issuer sells aggressively to keep MC under 100k until expiry. Funds refund back to the buyer.</p>
+        <p><strong>Outcome:</strong></p>
+        <ul>
+          <li>Promoter did real work, gets paid <strong>zero</strong></li>
+          <li>Issuer may profit from selling into demand</li>
+          <li>Buyer gets refund, but momentum and time are wasted</li>
+        </ul>
+        <p><strong>Defense:</strong></p>
+        <ul>
+          <li>Use staged escrows (pay progress)</li>
+          <li>Smaller steps with achievable targets</li>
+          <li>Separate social agreements may exist, but are not enforceable by the bot</li>
+        </ul>
+
+        <div class="hr"></div>
+
+        <h3>B) Pump-and-refund farming</h3>
+        <p><strong>Scenario:</strong> A buyer sets an extreme target unlikely to hit. Promoter pumps attention, token runs but doesn’t reach target. Buyer gets refunded and may benefit from holding tokens during the run.</p>
+        <p><strong>Outcome:</strong></p>
+        <ul>
+          <li>Promoter acts as unpaid marketing</li>
+          <li>Buyer profits anyway</li>
+        </ul>
+        <p><strong>Defense:</strong></p>
+        <ul>
+          <li>If you’re the promoter, refuse unrealistic targets</li>
+          <li>Require milestone steps so progress pays</li>
+        </ul>
+
+        <div class="hr"></div>
+
+        <h3>C) Thin-liquidity spoofing</h3>
+        <p><strong>Scenario:</strong> In thin pools, one wallet can move price for a moment, hit target, trigger release, then price collapses.</p>
+        <p><strong>Outcome:</strong> “Target met” but not a sustainable move.</p>
+        <p><strong>Defense:</strong></p>
+        <ul>
+          <li>Set targets that require sustained achievement (longer expiry + higher target), or</li>
+          <li>Use multiple steps so one wick doesn’t trigger the full payout</li>
+        </ul>
+
+        <div class="hr"></div>
+
+        <h3>D) Wash activity and fake narratives</h3>
+        <p><strong>Scenario:</strong> A promoter coordinates recycled wallets or buy/sell loops to create the appearance of momentum without real distribution.</p>
+        <p><strong>Defense:</strong></p>
+        <ul>
+          <li>Don’t base decisions purely on “chart looks good”</li>
+          <li>Monitor holder growth, unique buyers, and liquidity changes</li>
+        </ul>
+      </section>
+
+      <section id="hiring">
+        <h2>6) Practical Hiring Guidance for KOL Deals</h2>
+
+        <div class="grid two">
+          <div class="box">
+            <div class="label">For buyers (project owners / businesses)</div>
+            <ul>
+              <li>Set targets based on <strong>liquidity reality</strong>, not hopes</li>
+              <li>Prefer staged escrows</li>
+              <li>Don’t lock funds for long periods unless you can afford it</li>
+              <li>Accept that you may get “good effort” without hitting a single hard number</li>
+            </ul>
+          </div>
+
+          <div class="box">
+            <div class="label">For promoters (KOLs / marketers)</div>
+            <ul>
+              <li>Only accept targets that are measurable and achievable</li>
+              <li>Demand milestone steps so you’re not working for free at 99%</li>
+              <li>Avoid deals where the issuer can obviously sabotage the target (unlocked supply, known dumping behavior)</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <section id="lifecycle">
+        <h2>7) What to Expect During the Contract Lifecycle</h2>
+
+        <ol>
+          <li>You create a contract with amount, token, target market cap, and expiry</li>
+          <li>You fund the contract exactly as instructed (correct amount + <strong>destination tag</strong>)</li>
+          <li>The contract shows as pending/funded and begins monitoring</li>
+          <li>If the target is met, funds release to recipient per rules</li>
+          <li>If expiry is reached without the target met, funds refund automatically</li>
+        </ol>
+
+        <div class="callout">
+          Markets can move rapidly. Tight conditions create razor-thin outcomes. If you’re uncertain, use staged goals.
+        </div>
+      </section>
+
+      <section id="responsible">
+        <h2>8) Responsible Use and User Accountability</h2>
+
+        <p>
+          Trustless Payments is a neutral tool. It can be used fairly or unfairly. It cannot:
+        </p>
+        <ul>
+          <li>force ethical behavior</li>
+          <li>prevent manipulation</li>
+          <li>verify “effort”</li>
+        </ul>
+
+        <p>Users are responsible for:</p>
+        <ul>
+          <li>selecting reasonable conditions</li>
+          <li>understanding liquidity and market dynamics</li>
+          <li>performing due diligence on counterparties</li>
+          <li>accepting the risks of volatile markets</li>
+        </ul>
+
+        <div class="callout">
+          <strong>Reminder:</strong> Trustless creates a level playing field only when the conditions are chosen responsibly.
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <div class="fine">
+        <strong>Note:</strong> This guide is informational only and does not constitute financial, legal, or investment advice.
+        Trustless Payments provides tooling; users remain responsible for deal structure, counterparty risk, market risk, and all inputs.
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

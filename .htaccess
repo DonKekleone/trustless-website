@@ -1,3 +1,10 @@
+# Canonicalize HTTP and www to HTTPS apex (preserve ACME HTTP-01 challenges)
+RewriteEngine On
+RewriteRule ^\.well-known/acme-challenge/ - [L]
+RewriteCond %{HTTPS} !=on [OR]
+RewriteCond %{HTTP_HOST} ^www\.trustlesspayments\.io$ [NC]
+RewriteRule ^ https://trustlesspayments.io%{REQUEST_URI} [R=301,L,NE]
+
 # Retire legacy user guide and preserve its search authority
 Redirect 301 /guide.html https://trustlesspayments.io/resources/guides/
 
@@ -19,3 +26,20 @@ Redirect 301 /buy.html https://trustlesspayments.io/resources/guides/how-to-buy-
 # Consolidate final legacy resource pages
 Redirect 301 /faq.html https://trustlesspayments.io/resources/guides/
 Redirect 301 /book.html https://trustlesspayments.io/resources/trustless-tablets/
+
+# Retire legacy terms (covered by /company/terms/) and equivalent legacy guides/tokenomics
+Redirect 301 /terms.html https://trustlesspayments.io/company/terms/
+Redirect 301 /escrow.html https://trustlesspayments.io/resources/guides/
+Redirect 301 /tokenomics2.html https://trustlesspayments.io/economics/tokenomics/
+
+# Discontinued offers and legacy pages with no equivalent replacement
+Redirect gone /affiliate.html
+Redirect gone /affiliate2.html
+Redirect gone /affiliate3.html
+Redirect gone /affiliate4.html
+Redirect gone /affiliate5.html
+Redirect gone /affiliate6.html
+Redirect gone /confirmation.html
+Redirect gone /lprewards.html
+Redirect gone /rewards.html
+Redirect gone /reconstruction.html
